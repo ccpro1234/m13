@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Genius Random</title>
+
+<style>
+:root{
+  --bg-main:#070b14;
+  --glass:rgba(255,255,255,.06);
+  --border-glass:rgba(255,255,255,.12);
+  --gold:#f5c97a;
+  --gold-soft:#caa45a;
+  --neon-blue:#38bdf8;
+  --neon-red:#fb7185;
+  --neon-green:#4ade80;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:20px;
+  font-family:"Segoe UI",Arial,sans-serif;
+  background:radial-gradient(circle at top,#0f172a,#020617 70%);
+  color:#fff;
+}
+
+/* ===== LOGIN ===== */
+#loginBox{
+  position:fixed;
+  inset:0;
+  background:rgba(2,6,23,.96);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+.loginCard{
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  padding:30px;
+  border-radius:22px;
+  width:320px;
+  text-align:center;
+}
+.loginCard h2{color:var(--gold)}
+.loginCard input{
+  width:100%;
+  padding:12px;
+  margin-bottom:12px;
+  border-radius:12px;
+  border:none;
+  background:rgba(255,255,255,.12);
+  color:#fff;
+}
+.loginCard button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:14px;
+  font-weight:600;
+  background:linear-gradient(180deg,#f5c97a,#caa45a);
+}
+.loginError{color:#fb7185;font-size:13px}
+
+/* ===== ORIGINAL CSS ===== */
+h1{
+  text-align:center;
+  font-weight:700;
+  letter-spacing:1.2px;
+  margin-bottom:6px;
+  color:var(--gold);
+  text-shadow:0 0 12px rgba(245,201,122,.45);
+}
+.expire{
+  text-align:center;
+  font-size:13px;
+  color:#fca5a5;
+  margin-bottom:14px;
+}
+.container{max-width:1300px;margin:auto}
+
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+  margin-bottom:14px;
+}
+button{
+  padding:10px 20px;
+  border:none;
+  border-radius:14px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  color:#fff;
+  backdrop-filter:blur(10px);
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));
+}
+.p{color:var(--neon-blue)}
+.b{color:var(--neon-red)}
+.t{color:var(--neon-green)}
+.random{color:var(--gold)}
+.util{color:#e5e7eb}
+
+.stats{
+  display:flex;
+  justify-content:space-around;
+  padding:16px;
+  margin-bottom:14px;
+  border-radius:18px;
+  background:var(--glass);
+}
+.stat span{font-size:22px;color:var(--gold)}
+.small{font-size:12px;color:#cbd5f5}
+
+.recommend{
+  text-align:center;
+  font-size:26px;
+  font-weight:700;
+  margin:10px 0 6px;
+  color:var(--gold);
+}
+.blinkPick{animation:blink .6s linear infinite}
+@keyframes blink{50%{opacity:.25}}
+
+.resultRow{text-align:center;font-size:18px}
+.accuracy{text-align:center;font-size:13px;color:#7dd3fc}
+
+.roads{
+  display:flex;
+  gap:28px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.road{
+  background:var(--glass);
+  padding:16px;
+  border-radius:20px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(20,18px);
+  grid-template-rows:repeat(6,18px);
+  gap:4px;
+}
+.cell{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  font-size:10px;
+  font-weight:bold;
+}
+.P{background:var(--neon-blue)}
+.B{background:var(--neon-red)}
+.T{background:var(--neon-green)}
+
+.strategies{
+  margin-top:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:14px;
+}
+.strategy{
+  background:var(--glass);
+  padding:12px;
+  border-radius:18px;
+  font-size:13px;
+}
+.strategy h4{color:var(--gold-soft)}
+.ok{background:#16a34a;padding:2px 6px;border-radius:6px}
+.bad{background:#dc2626;padding:2px 6px;border-radius:6px}
+
+.trackRow{
+  display:grid;
+  grid-template-columns:repeat(7, auto);
+  gap:4px;
+  margin:6px 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <div class="loginCard">
+    <h2>🔐 Login</h2>
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="login()">เข้าสู่ระบบ</button>
+    <div class="loginError" id="loginError"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="container" id="app" style="display:none">
+<h1>🧠 Genius Random</h1>
+<div class="expire">วันหมดอายุ : 4 กุมภาพันธ์ พ.ศ. 2569</div>
+
+<div class="controls">
+  <button class="p" onclick="addResult('P')">Player</button>
+  <button class="b" onclick="addResult('B')">Banker</button>
+  <button class="t" onclick="addResult('T')">Tie</button>
+  <button class="random" onclick="randomPlay()">Random</button>
+  <button class="util" onclick="undo()">UNDO</button>
+  <button class="util" onclick="clearAll()">Clear</button>
+</div>
+
+<div class="stats">
+  <div class="stat">Total<span id="total">0</span><div class="small">รวม</div></div>
+  <div class="stat">Player<span id="pCount">0</span><div class="small" id="pPercent">0%</div></div>
+  <div class="stat">Banker<span id="bCount">0</span><div class="small" id="bPercent">0%</div></div>
+  <div class="stat">Tie<span id="tCount">0</span><div class="small" id="tPercent">0%</div></div>
+</div>
+
+<div class="recommend" id="recommend">ตัวแทง : -</div>
+<div class="resultRow" id="resultRow"></div>
+<div class="accuracy" id="accuracy"></div>
+
+<div class="roads">
+  <div class="road"><h3>Bead Road</h3><div class="grid" id="beadRoad"></div></div>
+  <div class="road"><h3>Big Road</h3><div class="grid" id="bigRoad"></div></div>
+</div>
+
+<div class="strategies" id="strategies"></div>
+</div>
+
+<script>
+/* ===== วันหมดอายุ (เพิ่มอย่างเดียว) ===== */
+const EXPIRE_DATE = new Date("2026-02-04T23:59:59");
+
+function login(){
+  if(new Date() > EXPIRE_DATE){
+    loginError.textContent="❌ โปรแกรมหมดอายุการใช้งานแล้ว";
+    return;
+  }
+  if(user.value==="1234" && pass.value==="1234"){
+    loginBox.style.display="none";
+    app.style.display="block";
+  }else{
+    loginError.textContent="User หรือ Password ไม่ถูกต้อง";
+  }
+}
+
+/* ===== ORIGINAL LOGIC (คงเดิม 100%) ===== */
+let results=[],lastPick=null,resultTrack=[]
+const beadRoad=document.getElementById("beadRoad")
+const bigRoad=document.getElementById("bigRoad")
+const totalEl=document.getElementById("total")
+const pCount=document.getElementById("pCount")
+const bCount=document.getElementById("bCount")
+const tCount=document.getElementById("tCount")
+const pPercent=document.getElementById("pPercent")
+const bPercent=document.getElementById("bPercent")
+const tPercent=document.getElementById("tPercent")
+const recommend=document.getElementById("recommend")
+const resultRow=document.getElementById("resultRow")
+const accuracy=document.getElementById("accuracy")
+const strategiesDiv=document.getElementById("strategies")
+
+const acc=a=>a.length?Math.round(a.filter(x=>x==="✅").length/a.length*100):0
+const win=a=>a.filter(x=>x==="✅").length
+const lose=a=>a.filter(x=>x==="❌").length
+
+let S=Array.from({length:6},()=>({pick:null,track:[]}))
+
+function addResult(r){
+ results.push(r)
+ if(lastPick && r!=="T"){
+   resultTrack.push(lastPick===r?"✅":"❌")
+   S.forEach(s=>s.pick&&s.track.push(s.pick===r?"✅":"❌"))
+ }
+ lastPick=null
+ recommend.classList.remove("blinkPick")
+ render()
+}
+
+function randomPlay(){
+ const choices=["P","B"]
+ S.forEach(s=>s.pick=choices[Math.floor(Math.random()*2)])
+ let vote={}
+ S.forEach(s=>vote[s.pick]=(vote[s.pick]||0)+1)
+ lastPick=Object.entries(vote).sort((a,b)=>b[1]-a[1])[0][0]
+ recommend.textContent="ตัวแทง : "+lastPick
+ recommend.classList.add("blinkPick")
+ renderStrategies()
+}
+
+function undo(){
+ if(!results.length)return
+ results.pop()
+ resultTrack.pop()
+ S.forEach(s=>s.track.pop())
+ render()
+}
+function clearAll(){
+ results=[]
+ resultTrack=[]
+ lastPick=null
+ S.forEach(s=>{s.pick=null;s.track=[]})
+ recommend.textContent="ตัวแทง : -"
+ recommend.classList.remove("blinkPick")
+ render()
+}
+
+function render(){
+ beadRoad.innerHTML=""
+ bigRoad.innerHTML=""
+
+ const p=results.filter(x=>x==="P").length
+ const b=results.filter(x=>x==="B").length
+ const t=results.filter(x=>x==="T").length
+ const total=results.length
+
+ totalEl.textContent=total
+ pCount.textContent=p
+ bCount.textContent=b
+ tCount.textContent=t
+
+ pPercent.textContent=total?(p/total*100).toFixed(1)+"%":"0%"
+ bPercent.textContent=total?(b/total*100).toFixed(1)+"%":"0%"
+ tPercent.textContent=total?(t/total*100).toFixed(1)+"%":"0%"
+
+ resultRow.innerHTML=resultTrack.join(" ")
+ const w=win(resultTrack)
+ const l=lose(resultTrack)
+ accuracy.textContent=w+l?`ถูก ${(w/(w+l)*100).toFixed(1)}% | ผิด ${(l/(w+l)*100).toFixed(1)}%`:""
+
+ results.forEach((r,i)=>{
+  let c=document.createElement("div")
+  c.className="cell "+r
+  c.textContent=r
+  c.style.gridRowStart=i%6+1
+  c.style.gridColumnStart=Math.floor(i/6)+1
+  beadRoad.appendChild(c)
+ })
+
+ let map={},col=1,row=1,lastR=null
+ results.forEach(r=>{
+  if(r==="T")return
+  if(lastR && r!==lastR){col++;row=1}
+  else if(lastR){
+    if(row<6 && !map[`${col},${row+1}`])row++
+    else col++
+  }
+  map[`${col},${row}`]=true
+  let c=document.createElement("div")
+  c.className="cell "+r
+  c.style.gridColumnStart=col
+  c.style.gridRowStart=row
+  bigRoad.appendChild(c)
+  lastR=r
+ })
+
+ renderStrategies()
+}
+
+function renderStrategies(){
+ strategiesDiv.innerHTML=""
+ const hasTrack=S.some(s=>s.track.length>0)
+ const compareVals=S.map(s=>{
+   const p=acc(s.track)
+   return p>=50?p:100-p
+ })
+ const max=Math.max(...compareVals)
+ const names=["Banker Bias","Momentum","Break Streak","Volatility Guard","Recent 6","Consensus"]
+
+ S.forEach((s,i)=>{
+  const real=acc(s.track)
+  const compare=real>=50?real:100-real
+  const isBest=hasTrack && compare===max && max>0
+
+  strategiesDiv.innerHTML+=`
+  <div class="strategy">
+    <h4>${names[i]}</h4>
+    <div class="pick ${isBest?'blinkPick':''}">แทง: ${s.pick||"-"}</div>
+    <div class="trackRow">
+      ${s.track.map(x=>x==="✅"
+        ?'<span class="ok">✔</span>'
+        :'<span class="bad">✖</span>').join("")}
+    </div>
+    <div class="wl">ถูก ${win(s.track)} | ผิด ${lose(s.track)}</div>
+    <div class="percent ${isBest?'blinkPick':''}">แม่น ${real}%</div>
+  </div>`
+ })
+}
+
+render()
+</script>
+</body>
+</html>
